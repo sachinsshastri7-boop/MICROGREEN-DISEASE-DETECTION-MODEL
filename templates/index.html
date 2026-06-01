@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Microgreen AI Ultra Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+
+:root{
+  --bg:#050c0a;
+  --bg2:#080f0c;
+  --surface:#0c1812;
+  --surface2:#101f17;
+  --surface3:#162a1e;
+  --glass:rgba(16,40,24,0.55);
+  --glass2:rgba(20,50,30,0.35);
+  --border:rgba(52,211,130,0.12);
+  --border2:rgba(52,211,130,0.22);
+  --border3:rgba(52,211,130,0.40);
+  --green:#34d382;
+  --green2:#22c55e;
+  --green3:#16a34a;
+  --green-glow:rgba(52,211,130,0.25);
+  --green-glow2:rgba(52,211,130,0.08);
+  --cyan:#22d3ee;
+  --cyan-glow:rgba(34,211,238,0.2);
+  --blue:#3b82f6;
+  --blue-glow:rgba(59,130,246,0.2);
+  --amber:#f59e0b;
+  --amber-glow:rgba(245,158,11,0.2);
+  --red:#ef4444;
+  --red-glow:rgba(239,68,68,0.2);
+  --text-1:#e8faf0;
+  --text-2:#7abf97;
+  --text-3:#3d6b52;
+  --font-display:'Syne',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+  --font-body:'DM Sans',sans-serif;
+  --r:14px;
+  --r-sm:8px;
+  --r-lg:20px;
+}
+
+html{scroll-behavior:smooth;}
+body{
+  font-family:var(--font-body);
+  background:var(--bg);
+  color:var(--text-1);
+  min-height:100vh;
+  overflow-x:hidden;
+}
+
+/* ── Background atmosphere ── */
+body::before{
+  content:'';
+  position:fixed;inset:0;
+  background:
+    radial-gradient(ellipse 80% 50% at 20% 0%,rgba(34,197,94,0.07) 0%,transparent 60%),
+    radial-gradient(ellipse 60% 40% at 80% 100%,rgba(34,211,238,0.05) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50% 50%,rgba(52,211,130,0.03) 0%,transparent 70%);
+  pointer-events:none;z-index:0;
+}
+
+/* Grid overlay */
+body::after{
+  content:'';
+  position:fixed;inset:0;
+  background-image:
+    linear-gradient(rgba(52,211,130,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(52,211,130,0.025) 1px, transparent 1px);
+  background-size:60px 60px;
+  pointer-events:none;z-index:0;
+}
+
+.z1{position:relative;z-index:1;}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:var(--bg);}
+::-webkit-scrollbar-thumb{background:var(--border3);border-radius:4px;}
+
+/* ── TOPBAR ── */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(5,12,10,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 28px;height:60px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+
+.logo-wrap{display:flex;align-items:center;gap:12px;}
+
+.logo-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--green),var(--cyan));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 0 20px var(--green-glow);
+  flex-shrink:0;
+}
+.logo-icon svg{width:20px;height:20px;}
+
+.logo-text{
+  font-family:var(--font-display);
+  font-size:15px;font-weight:800;
+  letter-spacing:-0.01em;
+  background:linear-gradient(90deg,var(--green),var(--cyan));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.logo-sub{font-size:10px;color:var(--text-3);font-family:var(--font-mono);letter-spacing:0.08em;}
+
+.topbar-right{display:flex;align-items:center;gap:10px;}
+
+.tb-pill{
+  display:flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:20px;
+  font-size:11px;font-family:var(--font-mono);letter-spacing:0.04em;
+  border:1px solid var(--border2);
+  background:var(--glass2);
+  backdrop-filter:blur(10px);
+}
+
+.tb-pill.live{color:var(--green);border-color:rgba(52,211,130,0.3);}
+.tb-pill.warn{color:var(--amber);border-color:rgba(245,158,11,0.3);}
+
+.pulse-dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 6px var(--green);
+  animation:pulse-anim 2s ease-in-out infinite;
+}
+@keyframes pulse-anim{0%,100%{opacity:1;transform:scale(1);}50%{opacity:0.5;transform:scale(0.75);}}
+
+.clock-display{
+  font-family:var(--font-mono);font-size:12px;
+  color:var(--text-2);letter-spacing:0.06em;
+}
+
+.tb-icon-btn{
+  width:34px;height:34px;border-radius:var(--r-sm);
+  border:1px solid var(--border);background:var(--glass2);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all 0.2s;color:var(--text-2);
+}
+.tb-icon-btn:hover{border-color:var(--border3);color:var(--green);box-shadow:0 0 12px var(--green-glow2);}
+.tb-icon-btn svg{width:15px;height:15px;}
+
+/* ── HERO ── */
+.hero{
+  padding:48px 28px 36px;
+  text-align:center;
+  position:relative;z-index:1;
+}
+
+.hero-eyebrow{
+  display:inline-flex;align-items:center;gap:8px;
+  font-family:var(--font-mono);font-size:11px;letter-spacing:0.12em;
+  color:var(--green);text-transform:uppercase;
+  background:var(--green-glow2);
+  border:1px solid rgba(52,211,130,0.2);
+  padding:5px 14px;border-radius:20px;
+  margin-bottom:20px;
+}
+.hero-eyebrow::before{content:'◆';font-size:8px;}
+
+.hero-title{
+  font-family:var(--font-display);
+  font-size:clamp(28px,5vw,52px);
+  font-weight:800;
+  line-height:1.05;
+  letter-spacing:-0.03em;
+  background:linear-gradient(135deg,#fff 0%,var(--green) 50%,var(--cyan) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  margin-bottom:14px;
+}
+
+.hero-sub{
+  font-size:13px;color:var(--text-2);
+  font-family:var(--font-mono);letter-spacing:0.06em;
+  display:flex;align-items:center;justify-content:center;gap:0;flex-wrap:wrap;
+}
+.hero-sub span{padding:0 10px;border-right:1px solid var(--border2);}
+.hero-sub span:last-child{border-right:none;}
+
+/* ── ALERT BANNER ── */
+@keyframes slideDown{from{opacity:0;transform:translateY(-10px);}to{opacity:1;transform:translateY(0);}}
+@keyframes dangerGlow{
+  0%,100%{
+    box-shadow:0 0 12px rgba(239,68,68,0.3), 0 0 30px rgba(239,68,68,0.15), inset 0 0 20px rgba(239,68,68,0.05);
+    border-color:rgba(239,68,68,0.45);
+  }
+  50%{
+    box-shadow:0 0 24px rgba(239,68,68,0.6), 0 0 60px rgba(239,68,68,0.3), inset 0 0 30px rgba(239,68,68,0.1);
+    border-color:rgba(239,68,68,0.85);
+  }
+}
+@keyframes successGlow{
+  0%,100%{
+    box-shadow:0 0 12px rgba(52,211,130,0.3), 0 0 30px rgba(52,211,130,0.15), inset 0 0 20px rgba(52,211,130,0.05);
+    border-color:rgba(52,211,130,0.45);
+  }
+  50%{
+    box-shadow:0 0 24px rgba(52,211,130,0.6), 0 0 60px rgba(52,211,130,0.3), inset 0 0 30px rgba(52,211,130,0.1);
+    border-color:rgba(52,211,130,0.85);
+  }
+}
+@keyframes iconDangerPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,0.5);transform:scale(1);}
+  50%{box-shadow:0 0 0 8px rgba(239,68,68,0);transform:scale(1.08);}
+}
+@keyframes iconSuccessPulse{
+  0%,100%{box-shadow:0 0 0 0 rgba(52,211,130,0.5);transform:scale(1);}
+  50%{box-shadow:0 0 0 8px rgba(52,211,130,0);transform:scale(1.08);}
+}
+
+.alert-banner{
+  display:none;
+  margin:0 28px 20px;
+  border-radius:var(--r);
+  padding:14px 20px;
+  align-items:center;gap:14px;
+  backdrop-filter:blur(16px);
+  position:relative;z-index:1;
+  border:1px solid transparent;
+  animation:slideDown 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  overflow:hidden;
+}
+
+/* Animated shimmer line across top */
+.alert-banner::before{
+  content:'';position:absolute;top:0;left:-100%;width:100%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(239,68,68,0.8),transparent);
+  animation:shimmerLine 2.5s ease-in-out infinite;
+}
+.alert-banner.healthy-alert::before{
+  background:linear-gradient(90deg,transparent,rgba(52,211,130,0.8),transparent);
+}
+@keyframes shimmerLine{0%{left:-100%;}100%{left:100%;}}
+
+.alert-banner.show{display:flex;}
+
+.alert-banner:not(.healthy-alert){
+  background:rgba(239,68,68,0.07);
+  animation:slideDown 0.35s cubic-bezier(0.34,1.56,0.64,1), dangerGlow 2.2s ease-in-out infinite;
+}
+.alert-banner.healthy-alert{
+  background:rgba(52,211,130,0.07);
+  animation:slideDown 0.35s cubic-bezier(0.34,1.56,0.64,1), successGlow 2.8s ease-in-out infinite;
+}
+
+.alert-icon-wrap{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;font-size:18px;
+  position:relative;
+}
+.alert-icon-wrap.danger{
+  background:rgba(239,68,68,0.18);
+  animation:iconDangerPulse 2.2s ease-in-out infinite;
+}
+.alert-icon-wrap.success{
+  background:rgba(52,211,130,0.18);
+  animation:iconSuccessPulse 2.8s ease-in-out infinite;
+}
+
+.alert-msg-text{flex:1;font-size:13px;line-height:1.4;letter-spacing:0.01em;}
+.alert-msg-text strong{font-weight:700;font-size:14px;display:block;margin-bottom:1px;}
+.alert-msg-text.danger{color:#fca5a5;}
+.alert-msg-text.danger strong{color:#ff6b6b;text-shadow:0 0 12px rgba(239,68,68,0.5);}
+.alert-msg-text.success{color:#6ee7b7;}
+.alert-msg-text.success strong{color:var(--green);text-shadow:0 0 12px rgba(52,211,130,0.5);}
+.alert-close{
+  background:none;border:none;cursor:pointer;
+  font-size:18px;opacity:0.5;padding:2px 6px;
+  transition:opacity 0.15s;flex-shrink:0;
+}
+.alert-banner:not(.healthy-alert) .alert-close{color:#fca5a5;}
+.alert-banner.healthy-alert .alert-close{color:var(--green);}
+.alert-close:hover{opacity:1;}
+
+/* ── MAIN GRID ── */
+.main-wrap{padding:0 28px 60px;display:flex;flex-direction:column;gap:20px;position:relative;z-index:1;}
+
+/* ── GLASS CARD ── */
+.card{
+  background:var(--glass);
+  backdrop-filter:blur(20px);
+  border:1px solid var(--border);
+  border-radius:var(--r-lg);
+  padding:22px 24px;
+  transition:border-color 0.3s,box-shadow 0.3s;
+  position:relative;overflow:hidden;
+}
+.card::before{
+  content:'';position:absolute;
+  top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(52,211,130,0.4),transparent);
+}
+.card:hover{border-color:var(--border2);box-shadow:0 8px 40px rgba(0,0,0,0.3),0 0 0 1px var(--border2);}
+
+.card-label{
+  font-family:var(--font-mono);font-size:10px;
+  letter-spacing:0.1em;text-transform:uppercase;
+  color:var(--text-3);margin-bottom:14px;
+  display:flex;align-items:center;gap:6px;
+}
+.card-label::before{content:'';width:3px;height:3px;border-radius:50%;background:var(--green);box-shadow:0 0 4px var(--green);}
+
+/* ── SCAN SECTION ── */
+.scan-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:20px;align-items:start;}
+
+.cam-card{display:flex;flex-direction:column;}
+
+.cam-viewport{
+  border-radius:var(--r);overflow:hidden;
+  background:#020806;
+  min-height:220px;position:relative;
+  border:1px solid var(--border2);
+  margin-bottom:14px;
+  box-shadow:inset 0 0 40px rgba(0,0,0,0.5),0 0 20px rgba(52,211,130,0.05);
+}
+
+#cam-img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0;}
+
+.cam-placeholder{
+  position:absolute;inset:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;
+}
+
+.cam-scan-ring{
+  width:80px;height:80px;border-radius:50%;
+  border:2px solid rgba(52,211,130,0.2);
+  position:relative;display:flex;align-items:center;justify-content:center;
+}
+.cam-scan-ring::before{
+  content:'';position:absolute;inset:-2px;border-radius:50%;
+  border:2px solid transparent;
+  border-top-color:var(--green);
+  animation:spin 1.5s linear infinite;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+.cam-placeholder p{font-family:var(--font-mono);font-size:10px;color:var(--text-3);letter-spacing:0.08em;text-align:center;}
+
+/* Scan overlay corners */
+.scan-corner{position:absolute;width:16px;height:16px;border-color:var(--green);border-style:solid;opacity:0.5;}
+.scan-corner.tl{top:8px;left:8px;border-width:2px 0 0 2px;}
+.scan-corner.tr{top:8px;right:8px;border-width:2px 2px 0 0;}
+.scan-corner.bl{bottom:8px;left:8px;border-width:0 0 2px 2px;}
+.scan-corner.br{bottom:8px;right:8px;border-width:0 2px 2px 0;}
+
+.scan-line-anim{
+  position:absolute;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--green),transparent);
+  box-shadow:0 0 8px var(--green);
+  opacity:0;
+  animation:scanline 3s ease-in-out infinite;
+}
+.scan-line-anim.active{opacity:0.7;}
+@keyframes scanline{0%{top:0%;}100%{top:100%;}}
+
+.cam-footer{display:flex;align-items:center;justify-content:space-between;}
+
+.cam-status-label{
+  font-family:var(--font-mono);font-size:10px;
+  color:var(--text-3);letter-spacing:0.06em;
+  display:flex;align-items:center;gap:5px;
+}
+.cam-status-label.live{color:var(--green);}
+
+.scan-btn{
+  display:flex;align-items:center;gap:7px;
+  padding:9px 20px;border-radius:var(--r-sm);
+  background:linear-gradient(135deg,var(--green3),var(--green2));
+  color:#fff;border:none;cursor:pointer;
+  font-family:var(--font-mono);font-size:11px;font-weight:500;
+  letter-spacing:0.06em;text-transform:uppercase;
+  box-shadow:0 0 20px var(--green-glow),0 4px 12px rgba(0,0,0,0.3);
+  transition:all 0.2s;
+}
+.scan-btn:hover{transform:translateY(-1px);box-shadow:0 0 30px var(--green-glow),0 6px 20px rgba(0,0,0,0.4);}
+.scan-btn:active{transform:translateY(0);}
+.scan-btn svg{width:14px;height:14px;}
+.scan-btn.scanning{opacity:0.7;pointer-events:none;}
+
+/* ── AI PREDICTION PANEL ── */
+.ai-panel{}
+
+.pred-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+
+.pred-cell{
+  background:var(--surface2);
+  border:1px solid var(--border);
+  border-radius:var(--r-sm);
+  padding:12px 14px;
+  position:relative;overflow:hidden;
+  transition:all 0.3s;
+}
+.pred-cell:hover{border-color:var(--border2);background:var(--surface3);}
+.pred-cell::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:2px;
+  background:linear-gradient(90deg,transparent,var(--green),transparent);
+  opacity:0;transition:opacity 0.3s;
+}
+.pred-cell:hover::after{opacity:1;}
+
+.pred-lbl{font-family:var(--font-mono);font-size:9px;letter-spacing:0.1em;color:var(--text-3);text-transform:uppercase;margin-bottom:5px;}
+.pred-val{
+  font-family:var(--font-display);font-size:16px;font-weight:700;
+  color:var(--text-1);letter-spacing:-0.01em;
+}
+.pred-val.accent-green{color:var(--green);}
+.pred-val.accent-cyan{color:var(--cyan);}
+.pred-val.accent-amber{color:var(--amber);}
+.pred-val.accent-red{color:var(--red);}
+
+.pred-icon{
+  position:absolute;top:10px;right:10px;
+  width:26px;height:26px;border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:14px;
+}
+
+/* Confidence bar */
+.conf-section{margin-bottom:14px;}
+.conf-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.conf-title{font-family:var(--font-mono);font-size:10px;letter-spacing:0.08em;color:var(--text-3);text-transform:uppercase;}
+.conf-pct{font-family:var(--font-mono);font-size:14px;font-weight:700;color:var(--green);}
+.conf-track{
+  height:6px;background:var(--surface2);border-radius:3px;overflow:hidden;
+  position:relative;
+}
+.conf-fill{
+  height:100%;border-radius:3px;
+  background:linear-gradient(90deg,var(--green3),var(--green),var(--cyan));
+  box-shadow:0 0 10px var(--green-glow);
+  transition:width 0.8s cubic-bezier(0.4,0,0.2,1);
+  position:relative;
+}
+.conf-fill::after{
+  content:'';position:absolute;right:0;top:0;bottom:0;width:4px;
+  background:rgba(255,255,255,0.6);border-radius:2px;
+  animation:conf-pulse 1.5s ease-in-out infinite;
+}
+@keyframes conf-pulse{0%,100%{opacity:0;}50%{opacity:1;}}
+
+/* Care recommendation */
+.care-block{
+  background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:12px 14px;
+  font-size:12px;color:var(--text-2);line-height:1.6;
+  border-left:3px solid var(--green);
+}
+.care-block strong{color:var(--text-1);font-weight:500;}
+
+/* ── SENSOR CARDS ── */
+.sensor-row{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;}
+
+.sensor-card{
+  text-align:center;
+  padding:24px 16px;
+}
+
+.sensor-emoji{
+  font-size:34px;margin-bottom:12px;
+  filter:drop-shadow(0 0 8px var(--green-glow));
+  animation:float 4s ease-in-out infinite;
+}
+.sensor-card:nth-child(2) .sensor-emoji{animation-delay:-1s;}
+.sensor-card:nth-child(3) .sensor-emoji{animation-delay:-2s;}
+.sensor-card:nth-child(4) .sensor-emoji{animation-delay:-3s;}
+@keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-4px);}}
+
+/* Sensor name label — was 9px near-invisible, now clearly readable */
+.sensor-name{
+  font-family:var(--font-mono);
+  font-size:13px;
+  font-weight:500;
+  letter-spacing:0.08em;
+  color:#a8d4b8;
+  text-transform:uppercase;
+  margin-bottom:10px;
+}
+
+.sensor-value{
+  font-family:var(--font-display);font-size:42px;font-weight:800;
+  line-height:1;margin-bottom:6px;letter-spacing:-0.03em;
+  text-shadow:0 0 20px currentColor;
+}
+.sensor-unit{font-size:18px;font-weight:500;margin-left:3px;opacity:0.75;}
+
+/* Individual sensor accent colours — vivid against dark bg */
+#temp-val  { color:#fbbf24; } /* bright amber */
+#hum-val   { color:#38bdf8; } /* sky blue     */
+#water-val { color:#67e8f9; } /* cyan         */
+#light-val { color:#fde68a; } /* warm yellow  */
+
+.sensor-bar-wrap{margin:10px 0 8px;height:4px;background:var(--surface2);border-radius:2px;overflow:hidden;}
+.sensor-bar-fill{height:100%;border-radius:2px;transition:width 0.7s ease;}
+.t-bar{background:linear-gradient(90deg,var(--green3),var(--amber));}
+.h-bar{background:linear-gradient(90deg,var(--cyan),var(--blue));}
+.w-bar{background:linear-gradient(90deg,var(--blue),var(--cyan));}
+.l-bar{background:linear-gradient(90deg,var(--amber),#fbbf24);}
+
+/* Sub status line — was tiny and dim, now clearly visible */
+.sensor-sub{
+  font-size:12px;
+  color:#c4e8d4;
+  font-family:var(--font-mono);
+  letter-spacing:0.03em;
+  font-weight:400;
+}
+
+/* Glow rings behind sensor values */
+.sensor-card .glow-ring{
+  position:absolute;width:80px;height:80px;border-radius:50%;
+  border:1px solid var(--border2);top:50%;left:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;opacity:0.4;
+}
+
+/* ── BOTTOM GRID ── */
+.bottom-grid{display:grid;grid-template-columns:1.6fr 1fr;gap:20px;}
+
+/* ── CHARTS ── */
+.charts-stack{display:flex;flex-direction:column;gap:16px;}
+.chart-tabs{display:flex;gap:6px;margin-bottom:16px;}
+.ctab{
+  padding:5px 14px;border-radius:20px;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:0.06em;
+  cursor:pointer;border:1px solid var(--border);background:transparent;
+  color:var(--text-2);transition:all 0.2s;
+}
+.ctab.active{background:var(--green3);color:#fff;border-color:var(--green3);box-shadow:0 0 12px var(--green-glow);}
+.chart-wrap{position:relative;height:160px;}
+
+/* ── HARVEST SECTION ── */
+.harvest-card{
+  display:flex;flex-direction:column;align-items:center;
+  gap:14px;
+}
+
+.harvest-ring-outer{position:relative;width:140px;height:140px;}
+
+.harvest-ring-outer svg{transform:rotate(-90deg);}
+.hring-bg  {fill:none;stroke:var(--surface3);stroke-width:8;}
+.hring-fill{fill:none;stroke:url(#hring-grad);stroke-width:8;stroke-linecap:round;transition:stroke-dashoffset 1s cubic-bezier(0.4,0,0.2,1);}
+
+.harvest-center{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;
+}
+.harvest-days-num{
+  font-family:var(--font-display);font-size:32px;font-weight:800;
+  color:var(--green);line-height:1;letter-spacing:-0.03em;
+}
+.harvest-days-unit{font-family:var(--font-mono);font-size:9px;color:var(--text-3);letter-spacing:0.1em;margin-top:2px;}
+
+.harvest-info-row{text-align:center;}
+.harvest-stage{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 12px;border-radius:20px;
+  background:rgba(52,211,130,0.1);border:1px solid rgba(52,211,130,0.25);
+  font-family:var(--font-mono);font-size:10px;color:var(--green);
+  letter-spacing:0.06em;margin-bottom:8px;
+}
+
+.harvest-sow-wrap{width:100%;}
+.harvest-date-lbl{font-family:var(--font-mono);font-size:9px;color:var(--text-3);letter-spacing:0.08em;margin-bottom:5px;text-transform:uppercase;}
+.harvest-date-row{display:flex;gap:6px;}
+.harvest-date-input{
+  flex:1;padding:7px 10px;
+  background:var(--surface2);border:1px solid var(--border2);
+  border-radius:var(--r-sm);color:var(--text-1);
+  font-family:var(--font-mono);font-size:11px;outline:none;
+  transition:border-color 0.2s;
+}
+.harvest-date-input:focus{border-color:var(--green);}
+.harvest-set-btn{
+  padding:7px 14px;border-radius:var(--r-sm);
+  background:var(--green3);border:none;color:#fff;cursor:pointer;
+  font-family:var(--font-mono);font-size:11px;font-weight:500;
+  letter-spacing:0.04em;transition:all 0.2s;
+  box-shadow:0 0 12px var(--green-glow);
+}
+.harvest-set-btn:hover{opacity:0.85;transform:translateY(-1px);}
+
+.harvest-desc{font-size:12px;color:var(--text-2);text-align:center;line-height:1.5;}
+
+/* ── HISTORY TABLE ── */
+.history-section{}
+.hist-table{width:100%;border-collapse:collapse;font-size:11px;}
+.hist-table th{
+  font-family:var(--font-mono);font-size:9px;letter-spacing:0.08em;
+  text-transform:uppercase;color:var(--text-3);
+  text-align:left;padding:0 10px 10px 0;
+  border-bottom:1px solid var(--border);font-weight:400;
+}
+.hist-table td{
+  padding:8px 10px 8px 0;color:var(--text-2);
+  border-bottom:1px solid rgba(52,211,130,0.05);
+  vertical-align:middle;
+}
+.hist-table tr:hover td{color:var(--text-1);background:rgba(52,211,130,0.02);}
+.hist-table tr:last-child td{border-bottom:none;}
+.hist-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:2px 8px;border-radius:4px;
+  font-family:var(--font-mono);font-size:9px;font-weight:500;letter-spacing:0.04em;
+}
+.hist-badge.healthy{background:rgba(52,211,130,0.12);color:var(--green);}
+.hist-badge.disease{background:rgba(239,68,68,0.12);color:var(--red);}
+.hist-badge.warn{background:rgba(245,158,11,0.12);color:var(--amber);}
+.hist-time{font-family:var(--font-mono);font-size:9px;color:var(--text-3);}
+
+/* ── FOOTER STATUS ── */
+.footer-status{
+  padding:14px 28px;
+  border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  font-family:var(--font-mono);font-size:10px;color:var(--text-3);
+  letter-spacing:0.05em;position:relative;z-index:1;
+}
+.footer-left{display:flex;align-items:center;gap:16px;}
+.footer-item{display:flex;align-items:center;gap:5px;}
+.footer-dot{width:5px;height:5px;border-radius:50%;}
+.footer-dot.green{background:var(--green);box-shadow:0 0 4px var(--green);}
+.footer-dot.blue{background:var(--cyan);box-shadow:0 0 4px var(--cyan);}
+.footer-dot.amber{background:var(--amber);box-shadow:0 0 4px var(--amber);}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){
+  .scan-grid{grid-template-columns:1fr;}
+  .bottom-grid{grid-template-columns:1fr;}
+}
+
+@media(max-width:768px){
+  .topbar{padding:0 16px;}
+  .main-wrap{padding:0 16px 40px;}
+  .hero{padding:28px 16px 22px;}
+  .hero-title{font-size:clamp(22px,7vw,36px);}
+  .hero-sub{font-size:11px;}
+  .sensor-row{grid-template-columns:repeat(2,1fr);}
+  .pred-grid{grid-template-columns:1fr;}
+  .bottom-grid{grid-template-columns:1fr;}
+  .footer-status{flex-direction:column;gap:8px;text-align:center;}
+}
+
+@media(max-width:480px){
+  .sensor-row{grid-template-columns:repeat(2,1fr);}
+  .hero-sub span{padding:4px 8px;border-right:none;border-bottom:1px solid var(--border2);}
+  .hero-sub{flex-direction:column;align-items:center;}
+}
+
+/* ── ANIMATIONS ── */
+.fade-in{animation:fadeIn 0.5s ease forwards;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+
+.stagger-1{animation-delay:0.05s;}
+.stagger-2{animation-delay:0.10s;}
+.stagger-3{animation-delay:0.15s;}
+.stagger-4{animation-delay:0.20s;}
+
+/* ── Number counter animation ── */
+.counting{transition:all 0.6s ease;}
+</style>
+</head>
+<body>
+
+<!-- ── TOPBAR ── -->
+<header class="topbar z1">
+  <div class="logo-wrap">
+    <div class="logo-icon">
+      <svg viewBox="0 0 20 20" fill="none">
+        <path d="M10 2C7.5 2 5.5 4 5.5 7c0 2 1.2 3.5 3 4.5l.5.3V15h2v-3.2l.5-.3c1.8-1 3-2.5 3-4.5C14.5 4 12.5 2 10 2z" fill="white" opacity="0.9"/>
+        <rect x="8.5" y="15" width="3" height="1.5" rx="0.75" fill="white" opacity="0.6"/>
+        <circle cx="10" cy="7" r="1.5" fill="rgba(255,255,255,0.3)"/>
+      </svg>
+    </div>
+    <div>
+      <div class="logo-text">MICROGREEN·AI</div>
+      <div class="logo-sub">Ultra Dashboard v2.0</div>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <div class="clock-display" id="clock">--:--:--</div>
+    <div class="tb-pill live" id="conn-pill">
+      <div class="pulse-dot" id="conn-dot"></div>
+      <span id="conn-label">Connecting…</span>
+    </div>
+    <button class="tb-icon-btn" onclick="openSettings()" title="Settings">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="2.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 1v1.5M8 13.5V15M1 8h1.5M13.5 8H15M3.05 3.05l1.06 1.06M11.89 11.89l1.06 1.06M3.05 12.95l1.06-1.06M11.89 4.11l1.06-1.06" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </button>
+    <button class="tb-icon-btn" onclick="triggerScan()" title="Run Scan">
+      <svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.3"/><path d="M8 5.5v5M5.5 8h5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<!-- ── HERO ── -->
+<section class="hero z1">
+  <div class="hero-eyebrow">AI-Powered Precision Agriculture</div>
+  <h1 class="hero-title">Microgreen AI<br/>Ultra Dashboard</h1>
+  <div class="hero-sub">
+    <span>Smart Vision</span>
+    <span>Live Sensors</span>
+    <span>Disease Intelligence</span>
+    <span>Harvest Insights</span>
+  </div>
+</section>
+
+<!-- ── ALERT BANNER ── -->
+<div class="alert-banner z1" id="alert-banner">
+  <div class="alert-icon-wrap danger" id="alert-icon-wrap">⚠</div>
+  <div class="alert-msg-text danger" id="alert-msg">Alert detected.</div>
+  <button class="alert-close" onclick="document.getElementById('alert-banner').classList.remove('show')">✕</button>
+</div>
+
+<!-- ── MAIN ── -->
+<main class="main-wrap">
+
+  <!-- ROW 1: Camera + AI Panel -->
+  <div class="scan-grid fade-in">
+
+    <!-- Camera -->
+    <div class="card cam-card">
+      <div class="card-label">Live Tray Camera</div>
+      <div class="cam-viewport" id="cam-viewport">
+
+        <!-- Live webcam video stream — kept hidden; backend USB camera handles capture -->
+        <video id="cam-video" autoplay playsinline muted
+          style="display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:var(--r);"></video>
+
+        <!-- Primary image element — always visible, src refreshed every poll tick with cache-buster -->
+        <img id="cam-img" alt="Tray snapshot"
+          src="/static/latest.jpg"
+          style="display:block;position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:var(--r);"/>
+
+        <!-- Hidden canvas used to grab frames from video -->
+        <canvas id="cam-canvas" style="display:none;"></canvas>
+
+        <!-- Placeholder shown only before permission is granted -->
+        <div class="cam-placeholder" id="cam-placeholder">
+          <div class="cam-scan-ring">
+            <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+              <path d="M16 8C16 8 20 10 22 14C24 18 22 22 18 24" stroke="#34d382" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="16" cy="16" r="4" stroke="#34d382" stroke-width="1.5" opacity="0.5"/>
+            </svg>
+          </div>
+          <p id="cam-ph-msg">REQUESTING CAMERA<br/>PLEASE ALLOW ACCESS</p>
+        </div>
+
+        <div class="scan-corner tl"></div>
+        <div class="scan-corner tr"></div>
+        <div class="scan-corner bl"></div>
+        <div class="scan-corner br"></div>
+        <div class="scan-line-anim" id="scan-anim"></div>
+      </div>
+      <div class="cam-footer">
+        <div class="cam-status-label" id="cam-status-lbl">
+          <svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="currentColor"/></svg>
+          Initialising…
+        </div>
+        <button class="scan-btn" id="scan-btn" onclick="triggerScan()">
+          <svg viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="8" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="1" y="8" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><circle cx="10.5" cy="10.5" r="2" fill="currentColor" opacity="0.5"/></svg>
+          Run New Scan
+        </button>
+      </div>
+    </div>
+
+    <!-- AI Prediction Panel -->
+    <div class="card ai-panel">
+      <div class="card-label">AI Prediction Engine</div>
+
+      <div class="pred-grid">
+        <div class="pred-cell">
+          <div class="pred-icon" style="background:rgba(52,211,130,0.1);">🌿</div>
+          <div class="pred-lbl">Microgreen Family</div>
+          <div class="pred-val accent-green" id="pred-family">—</div>
+        </div>
+        <div class="pred-cell">
+          <div class="pred-icon" style="background:rgba(34,211,238,0.1);">🔬</div>
+          <div class="pred-lbl">Subtype</div>
+          <div class="pred-val accent-cyan" id="pred-subtype">—</div>
+        </div>
+        <div class="pred-cell">
+          <div class="pred-icon" style="background:rgba(239,68,68,0.1);">🧫</div>
+          <div class="pred-lbl">Disease Status</div>
+          <div class="pred-val" id="pred-disease" style="color:var(--text-3);">—</div>
+        </div>
+        <div class="pred-cell">
+          <div class="pred-icon" style="background:rgba(245,158,11,0.1);">📅</div>
+          <div class="pred-lbl">Harvest ETA</div>
+          <div class="pred-val accent-amber" id="pred-harvest">—</div>
+        </div>
+        <div class="pred-cell" style="grid-column:1/-1;">
+          <div class="pred-icon" style="background:rgba(59,130,246,0.1);">🌱</div>
+          <div class="pred-lbl">Growth Stage</div>
+          <div class="pred-val" style="color:var(--cyan);" id="pred-stage">—</div>
+        </div>
+      </div>
+
+      <!-- Confidence -->
+      <div class="conf-section">
+        <div class="conf-header">
+          <span class="conf-title">AI Confidence Score</span>
+          <span class="conf-pct" id="conf-pct">--%</span>
+        </div>
+        <div class="conf-track">
+          <div class="conf-fill" id="conf-fill" style="width:0%"></div>
+        </div>
+      </div>
+
+      <!-- Care Recommendation -->
+      <div class="care-block" id="care-block">
+        <strong>Awaiting scan…</strong> Run a new scan or wait for ESP8266 to send sensor data.
+      </div>
+    </div>
+  </div>
+
+  <!-- ROW 2: Sensor Cards -->
+  <div class="sensor-row fade-in stagger-1">
+    <div class="card sensor-card">
+      <div class="sensor-emoji">🌡️</div>
+      <div class="sensor-name">Temperature</div>
+      <div class="sensor-value" id="temp-val">--<span class="sensor-unit">°C</span></div>
+      <div class="sensor-bar-wrap"><div class="sensor-bar-fill t-bar" id="temp-bar" style="width:0%"></div></div>
+      <div class="sensor-sub" id="temp-sub">Optimal: 18–24°C</div>
+    </div>
+    <div class="card sensor-card">
+      <div class="sensor-emoji">💧</div>
+      <div class="sensor-name">Humidity</div>
+      <div class="sensor-value" id="hum-val">--<span class="sensor-unit">%</span></div>
+      <div class="sensor-bar-wrap"><div class="sensor-bar-fill h-bar" id="hum-bar" style="width:0%"></div></div>
+      <div class="sensor-sub" id="hum-sub">Optimal: 60–80%</div>
+    </div>
+    <div class="card sensor-card">
+      <div class="sensor-emoji">🚰</div>
+      <div class="sensor-name">Water Level</div>
+      <div class="sensor-value" id="water-val">--<span class="sensor-unit">raw</span></div>
+      <div class="sensor-bar-wrap"><div class="sensor-bar-fill w-bar" id="water-bar" style="width:0%"></div></div>
+      <div class="sensor-sub" id="water-sub">Moisture sensor</div>
+    </div>
+    <div class="card sensor-card">
+      <div class="sensor-emoji">☀️</div>
+      <div class="sensor-name">Light Intensity</div>
+      <div class="sensor-value" id="light-val">--<span class="sensor-unit">lux</span></div>
+      <div class="sensor-bar-wrap"><div class="sensor-bar-fill l-bar" id="light-bar" style="width:0%"></div></div>
+      <div class="sensor-sub" id="light-sub">Target: &gt;2000 lux</div>
+    </div>
+  </div>
+
+  <!-- ROW 3: Charts + Harvest -->
+  <div class="bottom-grid fade-in stagger-2">
+
+    <!-- Charts -->
+    <div class="card charts-stack">
+      <div class="card-label">Sensor Trend Analysis</div>
+      <div class="chart-tabs">
+        <button class="ctab active" onclick="switchChart('temp',this)">Temperature</button>
+        <button class="ctab" onclick="switchChart('hum',this)">Humidity</button>
+        <button class="ctab" onclick="switchChart('disease',this)">Disease Log</button>
+      </div>
+      <div class="chart-wrap">
+        <canvas id="trendChart" aria-label="Sensor trend chart">Live sensor chart</canvas>
+      </div>
+    </div>
+
+    <!-- Harvest + History stacked -->
+    <div style="display:flex;flex-direction:column;gap:16px;">
+
+      <!-- Harvest -->
+      <div class="card harvest-card">
+        <div class="card-label">Harvest Intelligence</div>
+
+        <svg width="0" height="0" style="position:absolute;">
+          <defs>
+            <linearGradient id="hring-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#16a34a"/>
+              <stop offset="100%" stop-color="#22d3ee"/>
+            </linearGradient>
+          </defs>
+        </svg>
+
+        <div class="harvest-ring-outer">
+          <svg width="140" height="140" viewBox="0 0 140 140">
+            <circle class="hring-bg" cx="70" cy="70" r="58"/>
+            <circle class="hring-fill" id="hring-fill" cx="70" cy="70" r="58"
+                    stroke-dasharray="364.4" stroke-dashoffset="364.4"/>
+          </svg>
+          <div class="harvest-center">
+            <div class="harvest-days-num" id="harvest-days">?</div>
+            <div class="harvest-days-unit" id="harvest-unit">DAYS LEFT</div>
+          </div>
+        </div>
+
+        <div class="harvest-info-row">
+          <div class="harvest-stage" id="harvest-stage">
+            <span>●</span> <span id="harvest-stage-txt">Set sowing date</span>
+          </div>
+          <div class="harvest-desc" id="harvest-desc">Enter your sowing date below to begin harvest tracking.</div>
+        </div>
+
+        <div class="harvest-sow-wrap">
+          <div class="harvest-date-lbl">Sowing Date</div>
+          <div class="harvest-date-row">
+            <input type="date" class="harvest-date-input" id="harvest-input"/>
+            <button class="harvest-set-btn" onclick="setSowDate()">SET</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- History Table -->
+      <div class="card history-section">
+        <div class="card-label">Prediction History</div>
+        <table class="hist-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Family</th>
+              <th>Subtype</th>
+              <th>Disease</th>
+            </tr>
+          </thead>
+          <tbody id="hist-body">
+            <tr><td colspan="4" style="color:var(--text-3);font-size:11px;padding-top:12px;">Awaiting first scan…</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- ── FOOTER ── -->
+<footer class="footer-status z1">
+  <div class="footer-left">
+    <div class="footer-item"><div class="footer-dot green"></div>AI Engine Online</div>
+    <div class="footer-item"><div class="footer-dot blue"></div>Sensor Feed Active</div>
+    <div class="footer-item"><div class="footer-dot amber"></div>Auto-refresh: 5s</div>
+  </div>
+  <div>Microgreen AI Ultra v2.0 — Built with ♥ for Smart Farming</div>
+</footer>
+
+<!-- ── SETTINGS MODAL ── -->
+<div id="settings-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px);" onclick="closeSettings(event)">
+  <div style="background:var(--surface);border:1px solid var(--border2);border-radius:var(--r-lg);padding:28px 32px;width:380px;max-width:90vw;box-shadow:0 0 60px rgba(52,211,130,0.1);" onclick="event.stopPropagation()">
+    <div style="font-family:var(--font-display);font-size:16px;font-weight:700;margin-bottom:20px;color:var(--green);">⚙ Connection Settings</div>
+
+    <div style="margin-bottom:14px;">
+      <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.1em;color:var(--text-3);text-transform:uppercase;margin-bottom:6px;">Flask Server URL</div>
+      <input id="cfg-flask" type="text" placeholder="http://192.168.1.x:5000"
+        style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--text-1);font-family:var(--font-mono);font-size:12px;outline:none;"/>
+      <div style="font-size:10px;color:var(--text-3);margin-top:4px;">Leave blank to use same-origin (when served by Flask).</div>
+    </div>
+
+    <div style="margin-bottom:14px;">
+      <div style="font-family:var(--font-mono);font-size:9px;letter-spacing:0.1em;color:var(--text-3);text-transform:uppercase;margin-bottom:6px;">Microgreen Harvest Days</div>
+      <input id="cfg-days" type="number" min="5" max="30" placeholder="10"
+        style="width:100%;padding:9px 12px;background:var(--surface2);border:1px solid var(--border2);border-radius:var(--r-sm);color:var(--text-1);font-family:var(--font-mono);font-size:12px;outline:none;"/>
+      <div style="font-size:10px;color:var(--text-3);margin-top:4px;">Typical: Radish 7d • Pea 10d • Mustard 8d • Fenugreek 12d</div>
+    </div>
+
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px;">
+      <button onclick="closeSettings()" style="padding:8px 18px;border-radius:var(--r-sm);background:transparent;border:1px solid var(--border2);color:var(--text-2);font-family:var(--font-mono);font-size:11px;cursor:pointer;">Cancel</button>
+      <button onclick="saveSettings()" style="padding:8px 18px;border-radius:var(--r-sm);background:var(--green3);border:none;color:#fff;font-family:var(--font-mono);font-size:11px;cursor:pointer;box-shadow:0 0 12px var(--green-glow);">Save &amp; Reconnect</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   CONFIG
+═══════════════════════════════════════════════ */
+let CFG = { flaskUrl:'', harvestDays:10, intervalMs:5000 };
+
+function loadCFG(){
+  try{ const s=localStorage.getItem('mgai-cfg'); if(s) CFG={...CFG,...JSON.parse(s)}; }catch(e){}
+}
+function saveCFG(){ localStorage.setItem('mgai-cfg',JSON.stringify(CFG)); }
+function dataUrl(){ return (CFG.flaskUrl||'')+'/data'; }
+function imageUrl(){ return (CFG.flaskUrl||'')+'/image'; }
+
+/* ═══════════════════════════════════════════════
+   STATE
+═══════════════════════════════════════════════ */
+const MAX_PTS = 20;
+const HIST_MAX = 6;
+let tempH=[], humH=[], diseaseH=[];
+let histLog=[];
+let chartMode='temp';
+let chart=null;
+let pollTimer=null;
+let camTimer=null;
+let isConnected=false;
+let lastData=null;
+
+/* ═══════════════════════════════════════════════
+   CLOCK
+═══════════════════════════════════════════════ */
+setInterval(()=>{
+  document.getElementById('clock').textContent=
+    new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+},1000);
+
+/* ═══════════════════════════════════════════════
+   SETTINGS MODAL
+═══════════════════════════════════════════════ */
+function openSettings(){
+  document.getElementById('cfg-flask').value = CFG.flaskUrl;
+  document.getElementById('cfg-days').value  = CFG.harvestDays;
+  document.getElementById('settings-modal').style.display='flex';
+}
+function closeSettings(e){
+  if(!e||e.target===document.getElementById('settings-modal'))
+    document.getElementById('settings-modal').style.display='none';
+}
+function saveSettings(){
+  CFG.flaskUrl    = document.getElementById('cfg-flask').value.trim().replace(/\/$/,'');
+  CFG.harvestDays = parseInt(document.getElementById('cfg-days').value)||10;
+  saveCFG();
+  closeSettings();
+  restartPolling();
+  updateHarvest();
+}
+
+/* ═══════════════════════════════════════════════
+   CHART
+═══════════════════════════════════════════════ */
+function initChart(){
+  const ctx=document.getElementById('trendChart').getContext('2d');
+  chart=new Chart(ctx,{
+    type:'line',
+    data:{labels:[],datasets:[{
+      data:[],borderColor:'#34d382',
+      backgroundColor:'rgba(52,211,130,0.06)',
+      borderWidth:1.5,fill:true,tension:0.4,
+      pointRadius:2,pointBackgroundColor:'#34d382',
+      pointBorderColor:'transparent'
+    }]},
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      animation:{duration:400},
+      plugins:{legend:{display:false},tooltip:{
+        backgroundColor:'rgba(12,24,18,0.95)',
+        borderColor:'rgba(52,211,130,0.3)',borderWidth:1,
+        titleFont:{family:"'JetBrains Mono',monospace",size:10},
+        bodyFont:{family:"'JetBrains Mono',monospace",size:10},
+        titleColor:'#34d382',bodyColor:'#7abf97',
+      }},
+      scales:{
+        x:{grid:{color:'rgba(52,211,130,0.04)'},ticks:{font:{size:8,family:"'JetBrains Mono',monospace"},color:'#3d6b52',maxRotation:0,autoSkip:true,maxTicksLimit:8}},
+        y:{grid:{color:'rgba(52,211,130,0.04)'},ticks:{font:{size:8,family:"'JetBrains Mono',monospace"},color:'#3d6b52'}}
+      }
+    }
+  });
+}
+
+function switchChart(mode,btn){
+  chartMode=mode;
+  document.querySelectorAll('.ctab').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderChart();
+}
+
+function renderChart(){
+  if(!chart) return;
+  const cfgs={
+    temp: {data:tempH, color:'#f59e0b', bg:'rgba(245,158,11,0.06)'},
+    hum:  {data:humH,  color:'#22d3ee', bg:'rgba(34,211,238,0.06)'},
+    disease:{data:diseaseH.map((_,i)=>diseaseH.slice(0,i+1).filter(v=>v>0).length), color:'#ef4444', bg:'rgba(239,68,68,0.06)'}
+  };
+  const c=cfgs[chartMode];
+  chart.data.labels=c.data.map((_,i)=>i+1);
+  chart.data.datasets[0].data=c.data;
+  chart.data.datasets[0].borderColor=c.color;
+  chart.data.datasets[0].backgroundColor=c.bg;
+  chart.data.datasets[0].pointBackgroundColor=c.color;
+  chart.update('none');
+}
+
+/* ═══════════════════════════════════════════════
+   SENSOR UI
+═══════════════════════════════════════════════ */
+function animateVal(elId, newVal, decimals=0){
+  const el=document.getElementById(elId);
+  if(!el) return;
+  const unit=el.querySelector('.sensor-unit');
+  const unitTxt=unit?unit.outerHTML:'';
+  const cur=parseFloat(el.textContent)||0;
+  const target=parseFloat(newVal);
+  const steps=20; const dur=600;
+  let step=0;
+  const timer=setInterval(()=>{
+    step++;
+    const v=cur+(target-cur)*(step/steps);
+    el.innerHTML=v.toFixed(decimals)+unitTxt;
+    if(step>=steps){ el.innerHTML=target.toFixed(decimals)+unitTxt; clearInterval(timer); }
+  },dur/steps);
+}
+
+function setBar(id,pct,max100=100){
+  const el=document.getElementById(id);
+  if(el) el.style.width=Math.min((pct/max100)*100,100).toFixed(1)+'%';
+}
+
+function setSensors(d){
+  // Temperature — from /data: d.temp (typical 15–40°C)
+  const temp = parseFloat(d.temp||d.temperature||0);
+  animateVal('temp-val', temp, 1);
+  setBar('temp-bar', temp, 50);
+  const tempOk = temp>=18 && temp<=26;
+  document.getElementById('temp-sub').textContent = tempOk ? '✓ Optimal range' : '⚠ '+(temp<18?'Too cold':'Too warm');
+  document.getElementById('temp-sub').style.color = tempOk ? 'var(--green)' : 'var(--amber)';
+
+  // Humidity — from /data: d.humidity (0–100%)
+  const hum = parseFloat(d.humidity||0);
+  animateVal('hum-val', hum, 0);
+  setBar('hum-bar', hum, 100);
+  const humOk = hum>=60 && hum<=80;
+  document.getElementById('hum-sub').textContent = humOk ? '✓ Optimal range' : '⚠ '+(hum<60?'Too dry':'Too humid');
+  document.getElementById('hum-sub').style.color = humOk ? 'var(--green)' : 'var(--amber)';
+
+  // Water Level — from /data: d.water_level (0–100 %)
+  const water = parseFloat(d.water_level||d.moisture||0);
+  animateVal('water-val', water, 0);
+  setBar('water-bar', water, 100);
+  const waterOk = water>=30 && water<=80;
+  document.getElementById('water-sub').textContent = water<30 ? '⚠ Low — refill tray' : water>80 ? '⚠ Overwatered' : '✓ Adequate level';
+  document.getElementById('water-sub').style.color = waterOk ? 'var(--green)' : 'var(--amber)';
+
+  // Light — from /data: d.light (0–100 scale or lux)
+  const light = parseFloat(d.light||d.light_intensity||0);
+  animateVal('light-val', light, 0);
+  setBar('light-bar', light, 100);
+  const lightOk = light>=50;
+  document.getElementById('light-sub').textContent = lightOk ? '✓ Sufficient light' : '⚠ Needs more light';
+  document.getElementById('light-sub').style.color = lightOk ? 'var(--green)' : 'var(--amber)';
+}
+
+/* ═══════════════════════════════════════════════
+   AI PREDICTION UI
+═══════════════════════════════════════════════ */
+
+/* Maps backend disease key → display label */
+const DISEASE_DISPLAY = {
+  Healthy:'Healthy', Damping_Off:'Damping Off', Mildew:'Mildew',
+  Root_Rot:'Root Rot', Powdery_Mildew:'Powdery Mildew',
+  Leaf_Spot:'Leaf Spot', Mold:'Mold', Bacterial_Rot:'Bacterial Rot'
+};
+
+/* Maps backend disease key → care advice (from main.py care_tip) */
+const CARE_MAP = {
+  Healthy:      '✓ Healthy growth detected. Maintain current conditions — watering schedule and light levels are good.',
+  Damping_Off:  '⚠ Damping Off risk. Reduce overwatering immediately and improve tray drainage.',
+  Mildew:       '⚠ Mildew detected. Improve airflow around trays and reduce surface moisture.',
+  Root_Rot:     '🚨 Root Rot detected. Check tray drainage, reduce watering, and remove affected seedlings.',
+  Powdery_Mildew:'⚠ Powdery Mildew found. Reduce humidity below 60% and increase air circulation.',
+  Leaf_Spot:    '⚠ Leaf Spot detected. Remove affected leaves and avoid overhead watering.',
+  Mold:         '⚠ Mold detected. Increase ventilation and reduce humidity around trays.',
+  Bacterial_Rot:'🚨 Bacterial Rot detected. Sanitize tray, remove infected plants, and disinfect tools.'
+};
+
+/* Maps harvest string from main.py → numeric days (midpoint used for display) */
+const HARVEST_DAYS_MAP = {
+  'Radish':'2–4 Days', 'Pea':'5–7 Days',
+  'Mustard':'3–5 Days', 'Fenugreek':'4–6 Days'
+};
+
+/* Growth stage derived from harvest range midpoint vs total */
+const GROWTH_STAGES = ['Germination','Sprout','Cotyledon','First Leaf','True Leaf','Pre-Harvest','Ready'];
+
+function getGrowthStage(harvestStr){
+  // harvestStr e.g. "2-4 Days" or "5-7 Days"
+  const match = harvestStr && harvestStr.match(/(\d+)/);
+  const daysLeft = match ? parseInt(match[1]) : 7;
+  // Assume typical max cycle of 12 days
+  const prog = Math.max(0, Math.min(1, 1 - daysLeft/12));
+  return GROWTH_STAGES[Math.min(Math.floor(prog * GROWTH_STAGES.length), GROWTH_STAGES.length-1)];
+}
+
+function setAIPredictions(d){
+  const family   = d.family  || '—';
+  const subtype  = d.subtype || '—';
+  const diseaseRaw = d.disease || '—';
+  // Convert backend key (e.g. "Root_Rot") to display label (e.g. "Root Rot")
+  const disease  = DISEASE_DISPLAY[diseaseRaw] || diseaseRaw.replace(/_/g,' ');
+  // confidence — backend sends disease_conf in /api/predict, plain confidence in /data
+  const conf     = Math.round(d.confidence || d.disease_conf || 0);
+  // harvest — backend sends string like "2-4 Days" in /data
+  const harvestStr = d.harvest || HARVEST_DAYS_MAP[family] || '—';
+  // growth stage
+  const stage    = getGrowthStage(harvestStr);
+  // care tip — backend sends d.tip from main.py care_tip(), fall back to CARE_MAP
+  const care     = d.tip || CARE_MAP[diseaseRaw] || CARE_MAP[disease] || 'Monitor regularly and maintain optimal conditions.';
+
+  document.getElementById('pred-family').textContent  = family;
+  document.getElementById('pred-subtype').textContent = subtype;
+  document.getElementById('pred-stage').textContent   = stage;
+
+  const diseaseEl = document.getElementById('pred-disease');
+  diseaseEl.textContent = disease;
+  diseaseEl.style.color = diseaseRaw==='Healthy' ? 'var(--green)' : diseaseRaw==='—' ? 'var(--text-3)' : 'var(--red)';
+
+  document.getElementById('pred-harvest').textContent = harvestStr;
+
+  document.getElementById('conf-fill').style.width = conf+'%';
+  document.getElementById('conf-pct').textContent   = conf+'%';
+
+  document.getElementById('care-block').innerHTML = '<strong>Care Advice:</strong> '+care;
+
+  // Alert banner
+  const banner   = document.getElementById('alert-banner');
+  const iconWrap = document.getElementById('alert-icon-wrap');
+  const alertMsg = document.getElementById('alert-msg');
+
+  if(diseaseRaw === 'Healthy'){
+    banner.className = 'alert-banner healthy-alert show';
+    iconWrap.className = 'alert-icon-wrap success';
+    iconWrap.textContent = '✓';
+    alertMsg.className = 'alert-msg-text success';
+    alertMsg.innerHTML = '<strong>All Clear — Healthy</strong>'+family+' ('+subtype+') tray is disease-free.';
+  } else if(diseaseRaw !== '—'){
+    banner.className = 'alert-banner show';
+    iconWrap.className = 'alert-icon-wrap danger';
+    iconWrap.textContent = '⚠';
+    alertMsg.className = 'alert-msg-text danger';
+    alertMsg.innerHTML = '<strong>Disease Detected — '+disease+'</strong>'+family+' ('+subtype+') tray requires attention. See Care Recommendations below.';
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   HISTORY LOG
+═══════════════════════════════════════════════ */
+const HIST_CLRS={
+  Healthy:          ['rgba(52,211,130,0.12)','#34d382','healthy'],
+  Damping_Off:      ['rgba(239,68,68,0.12)', '#ef4444','disease'],
+  Root_Rot:         ['rgba(239,68,68,0.12)', '#ef4444','disease'],
+  Mold:             ['rgba(239,68,68,0.12)', '#ef4444','disease'],
+  Bacterial_Rot:    ['rgba(239,68,68,0.12)', '#ef4444','disease'],
+  Mildew:           ['rgba(245,158,11,0.12)','#f59e0b','warn'],
+  Powdery_Mildew:   ['rgba(245,158,11,0.12)','#f59e0b','warn'],
+  Leaf_Spot:        ['rgba(245,158,11,0.12)','#f59e0b','warn'],
+};
+
+function renderHistTable(rows){
+  const tbody = document.getElementById('hist-body');
+  if(!rows.length){
+    tbody.innerHTML='<tr><td colspan="4" style="color:var(--text-3);font-size:11px;padding-top:12px;">No predictions yet…</td></tr>';
+    return;
+  }
+  tbody.innerHTML = rows.map(r => {
+    const diseaseKey = r.disease || '—';
+    const diseaseLabel = DISEASE_DISPLAY[diseaseKey] || diseaseKey.replace(/_/g,' ');
+    const cls = HIST_CLRS[diseaseKey] || ['rgba(100,100,100,0.1)','#888',''];
+    const timeStr = r.time || (r.timestamp ? r.timestamp.split(' ')[1]?.slice(0,5) : '—');
+    return `<tr>
+      <td class="hist-time">${timeStr}</td>
+      <td style="color:var(--green);font-size:11px;">${r.family||'—'}</td>
+      <td style="color:var(--cyan);font-size:11px;">${r.subtype||'—'}</td>
+      <td><span class="hist-badge ${cls[2]}">${diseaseLabel}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+function pushHistory(d){
+  histLog.unshift({
+    time: new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'}),
+    family:  d.family  || '—',
+    subtype: d.subtype || '—',
+    disease: d.disease || '—'
+  });
+  if(histLog.length > HIST_MAX) histLog.pop();
+  saveCache();
+  renderHistTable(histLog);
+}
+
+/* Fetch full history from /api/history (reads from logs/predictions.csv) */
+async function fetchHistory(){
+  try{
+    const res = await fetch((CFG.flaskUrl||'')+'/api/history', {cache:'no-store', signal:AbortSignal.timeout(4000)});
+    if(!res.ok) return;
+    const rows = await res.json();
+    if(!rows.length) return;
+    // rows are {time, family, subtype, disease, family_conf, subtype_conf, disease_conf}
+    // Show newest first, max HIST_MAX
+    const display = rows.slice(-HIST_MAX).reverse();
+    renderHistTable(display);
+  } catch(e){ /* backend not available, keep local histLog */ }
+}
+
+/* ═══════════════════════════════════════════════
+   HARVEST
+═══════════════════════════════════════════════ */
+const CIRC=2*Math.PI*58; // r=58
+
+function getSowDate(){ try{ const s=localStorage.getItem('mgai-sow'); return s?new Date(s):null; }catch(e){return null;} }
+
+function setSowDate(){
+  const v=document.getElementById('harvest-input').value;
+  if(!v) return;
+  localStorage.setItem('mgai-sow',v);
+  updateHarvest();
+}
+
+function updateHarvest(){
+  const ring=document.getElementById('hring-fill');
+  const daysEl=document.getElementById('harvest-days');
+  const unitEl=document.getElementById('harvest-unit');
+  const stgEl=document.getElementById('harvest-stage-txt');
+  const descEl=document.getElementById('harvest-desc');
+  const card=document.querySelector('.harvest-card');
+  const sow=getSowDate();
+  const input=document.getElementById('harvest-input');
+
+  if(sow&&!input.value) input.value=sow.toISOString().split('T')[0];
+
+  if(!sow){
+    ring.style.strokeDashoffset=CIRC;
+    daysEl.textContent='?'; unitEl.textContent='DAYS LEFT';
+    stgEl.textContent='Set sowing date'; descEl.textContent='Enter your sowing date below to begin harvest tracking.';
+    return;
+  }
+
+  const now=new Date();
+  const harvest=new Date(sow);
+  harvest.setDate(harvest.getDate()+CFG.harvestDays);
+  const totalMs=harvest-sow;
+  const elapsedMs=now-sow;
+  const remainMs=harvest-now;
+  const daysLeft=Math.ceil(remainMs/(1000*60*60*24));
+  const prog=Math.min(Math.max(elapsedMs/totalMs,0),1);
+
+  ring.style.strokeDashoffset=(CIRC*(1-prog)).toFixed(1);
+
+  const fmt=d=>d.toLocaleDateString('en-IN',{day:'2-digit',month:'short'});
+
+  if(daysLeft<=0&&prog>=1){
+    daysEl.textContent=Math.abs(daysLeft)===0?'✓':'+'+ Math.abs(daysLeft);
+    unitEl.textContent=daysLeft===0?'HARVEST!':'OVERDUE';
+    stgEl.textContent=daysLeft===0?'Ready to Harvest!':'Past Harvest Window';
+    descEl.innerHTML=daysLeft===0?
+      'Your microgreens are at peak nutrition. <strong>Harvest now!</strong>':
+      '<strong>Harvest overdue</strong> by '+Math.abs(daysLeft)+' day(s). Quality may be declining.';
+  } else {
+    const stageIdx=Math.min(Math.floor(prog*GROWTH_STAGES.length),GROWTH_STAGES.length-1);
+    daysEl.textContent=daysLeft; unitEl.textContent='DAYS LEFT';
+    stgEl.textContent=GROWTH_STAGES[stageIdx];
+    descEl.textContent='Sown '+fmt(sow)+' • Ready '+fmt(harvest)+' • '+(prog*100).toFixed(0)+'% through growth cycle.';
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   CAMERA — getUserMedia webcam + Flask fallback
+═══════════════════════════════════════════════ */
+let camStream        = null;   // MediaStream from getUserMedia
+let camSnapshotTimer = null;   // interval for grabbing frames
+let usingWebcam      = false;  // true = laptop cam, false = Flask /image
+
+/* Shared UI helpers */
+function camSetLive(label){
+  const stat=document.getElementById('cam-status-lbl');
+  const scan=document.getElementById('scan-anim');
+  document.querySelectorAll('.scan-corner').forEach(c=>c.style.opacity='0.8');
+  scan.classList.add('active');
+  stat.className='cam-status-label live';
+  stat.innerHTML='<svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="currentColor"/></svg> '+label;
+}
+
+function camSetError(label){
+  const stat=document.getElementById('cam-status-lbl');
+  const scan=document.getElementById('scan-anim');
+  document.querySelectorAll('.scan-corner').forEach(c=>c.style.opacity='0.3');
+  scan.classList.remove('active');
+  stat.className='cam-status-label';
+  stat.innerHTML='<svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="currentColor"/></svg> '+label;
+}
+
+/* ── WEBCAM PATH (getUserMedia) ── */
+async function startWebcam(){
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    document.getElementById('cam-ph-msg').textContent='CAMERA API NOT\nSUPPORTED';
+    camSetError('Unsupported');
+    return false;
+  }
+  try{
+    camStream = await navigator.mediaDevices.getUserMedia({
+      video:{ width:{ideal:1280}, height:{ideal:720}, facingMode:'environment' },
+      audio:false
+    });
+
+    const video = document.getElementById('cam-video');
+    const ph    = document.getElementById('cam-placeholder');
+
+    video.srcObject = camStream;
+    await video.play();
+
+    /* Show video, hide placeholder */
+    video.style.display = 'block';
+    ph.style.display    = 'none';
+    usingWebcam = true;
+
+    camSetLive('Webcam Live');
+
+    /* Snapshot every 3 s — grabs frame to canvas, flashes the <img> briefly */
+    captureSnapshot(); // immediate first frame
+    if(camSnapshotTimer) clearInterval(camSnapshotTimer);
+    camSnapshotTimer = setInterval(captureSnapshot, 3000);
+
+    return true;
+  } catch(err){
+    console.warn('[CAM] getUserMedia failed:', err.name, err.message);
+    const ph = document.getElementById('cam-placeholder');
+    ph.style.display = 'flex';
+    if(err.name === 'NotAllowedError'){
+      document.getElementById('cam-ph-msg').innerHTML = 'CAMERA DENIED<br/>ALLOW IN BROWSER & RELOAD';
+    } else if(err.name === 'NotFoundError'){
+      document.getElementById('cam-ph-msg').innerHTML = 'NO CAMERA FOUND<br/>PLUG IN A WEBCAM';
+    } else {
+      document.getElementById('cam-ph-msg').innerHTML = 'CAMERA ERROR<br/>'+err.name;
+    }
+    camSetError('No Camera');
+    return false;
+  }
+}
+
+/* Grab a still frame from the live video into the canvas */
+function captureSnapshot(){
+  const video  = document.getElementById('cam-video');
+  const canvas = document.getElementById('cam-canvas');
+  const img    = document.getElementById('cam-img');
+  if(!video || !camStream || video.readyState < 2) return;
+
+  canvas.width  = video.videoWidth  || 640;
+  canvas.height = video.videoHeight || 480;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+  /* Flash the snapshot <img> over the video for 400ms (visible scan effect) */
+  const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+  img.src = dataUrl;
+  img.style.display = 'block';
+  img.style.opacity = '1';
+  setTimeout(()=>{
+    img.style.transition = 'opacity 0.4s';
+    img.style.opacity    = '0';
+    setTimeout(()=>{ img.style.display='none'; img.style.transition=''; }, 400);
+  }, 150);
+
+  /* If Flask is live, POST the frame to /upload so main.py can analyse it */
+  if(isConnected){
+    canvas.toBlob(blob=>{
+      const fd = new FormData();
+      fd.append('image', blob, 'frame.jpg');   // field name must be "image" — matches app.py /upload
+      fetch((CFG.flaskUrl||'')+'/upload', { method:'POST', body:fd })
+        .then(()=>{ /* frame uploaded, next /data poll will analyse it */ })
+        .catch(()=>{});
+    }, 'image/jpeg', 0.85);
+  }
+}
+
+/* ── FLASK /image PATH (fallback when no browser cam) ── */
+function refreshFlaskImage(){
+  const img  = document.getElementById('cam-img');
+  const ph   = document.getElementById('cam-placeholder');
+  const src  = imageUrl()+'?t='+Date.now();
+  const probe= new Image();
+  probe.onload=()=>{
+    img.src=src; img.style.display='block'; img.style.opacity='1';
+    ph.style.display='none';
+    camSetLive('Flask Feed');
+  };
+  probe.onerror=()=>{
+    img.style.display='none';
+    ph.style.display='flex';
+    document.getElementById('cam-ph-msg').innerHTML='AWAITING TRAY SCAN<br/>ESP8266 CAMERA FEED';
+    camSetError('No Signal');
+  };
+  probe.src=src;
+}
+
+/* ── INIT: try webcam first, fall back to Flask ── */
+async function initCamera(){
+  const webcamOK = await startWebcam();
+  if(!webcamOK){
+    /* No browser cam — poll Flask /image every 3 s */
+    usingWebcam = false;
+    refreshFlaskImage();
+    if(camTimer) clearInterval(camTimer);
+    camTimer = setInterval(refreshFlaskImage, 3000);
+  }
+}
+
+/* Called by "Run New Scan" button */
+function triggerScan(){
+  const btn=document.getElementById('scan-btn');
+  btn.classList.add('scanning');
+  btn.innerHTML='<svg viewBox="0 0 14 14" fill="none" style="animation:spin 0.8s linear infinite"><rect x="1" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="8" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="1" y="8" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><circle cx="10.5" cy="10.5" r="2" fill="currentColor" opacity="0.5"/></svg> Scanning…';
+  if(usingWebcam) captureSnapshot();
+  else refreshFlaskImage();
+  poll();
+  setTimeout(()=>{
+    btn.classList.remove('scanning');
+    btn.innerHTML='<svg viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="8" y="1" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><rect x="1" y="8" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.2"/><circle cx="10.5" cy="10.5" r="2" fill="currentColor" opacity="0.5"/></svg> Run New Scan';
+  }, 2000);
+}
+
+/* ═══════════════════════════════════════════════
+   CONNECTION STATE
+═══════════════════════════════════════════════ */
+function setConnState(ok){
+  isConnected=ok;
+  const pill=document.getElementById('conn-pill');
+  const dot=document.getElementById('conn-dot');
+  const lbl=document.getElementById('conn-label');
+  if(ok){
+    pill.className='tb-pill live'; dot.style.background='var(--green)'; lbl.textContent='Live';
+  } else {
+    pill.className='tb-pill warn'; dot.style.background='var(--amber)'; dot.style.boxShadow='0 0 6px var(--amber)'; lbl.textContent='Offline';
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   CACHE (offline persistence)
+═══════════════════════════════════════════════ */
+function saveCache(){
+  try{ localStorage.setItem('mgai-cache',JSON.stringify({tempH,humH,diseaseH,histLog,lastData})); }catch(e){}
+}
+function loadCache(){
+  try{
+    const raw=localStorage.getItem('mgai-cache'); if(!raw) return false;
+    const c=JSON.parse(raw);
+    tempH=c.tempH||[]; humH=c.humH||[]; diseaseH=c.diseaseH||[];
+    histLog=c.histLog||[]; lastData=c.lastData||null;
+    if(lastData){ setSensors(lastData); setAIPredictions(lastData); pushHistory(lastData); renderChart(); }
+    return true;
+  }catch(e){ return false; }
+}
+
+/* ═══════════════════════════════════════════════
+   POLL — /data every 5s, /api/history every 15s
+═══════════════════════════════════════════════ */
+let historyCounter = 0;
+
+async function poll(){
+  try{
+    const res = await fetch((CFG.flaskUrl||'')+'/data', {cache:'no-store', signal:AbortSignal.timeout(5000)});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    const d = await res.json();
+    if(d.error) throw new Error(d.error);
+
+    lastData = d;
+    setConnState(true);
+
+    // /data returns: family, subtype, disease, confidence, harvest(string),
+    //                temp, humidity, water_level, light
+    setSensors(d);
+    setAIPredictions(d);
+
+    // ── CACHE-BUSTER: force browser to fetch the latest frame from disk every tick ──
+    // Backend writes new frames to static/latest.jpg every 2s (OpenCV thread in app.py).
+    // Without the ?t= timestamp the browser serves the stale cached version indefinitely.
+    document.getElementById('cam-img').src = '/static/latest.jpg?t=' + new Date().getTime();
+
+    const push = (arr,v) => { arr.push(v); if(arr.length>MAX_PTS) arr.shift(); };
+    push(tempH,  parseFloat((d.temp||0).toFixed(1)));
+    push(humH,   parseFloat((d.humidity||0).toFixed(1)));
+    push(diseaseH, (d.disease && d.disease!=='Healthy') ? 1 : 0);
+
+    renderChart();
+    pushHistory(d);
+    updateHarvest();
+    saveCache();
+
+    // Fetch full CSV history every 3rd poll (~15s)
+    historyCounter++;
+    if(historyCounter % 3 === 0) fetchHistory();
+
+  } catch(err){
+    console.warn('[MGAI] Poll failed:', err.message);
+    setConnState(false);
+  }
+}
+
+function restartPolling(){
+  if(pollTimer) clearInterval(pollTimer);
+  poll();
+  pollTimer=setInterval(poll,CFG.intervalMs);
+}
+
+/* ═══════════════════════════════════════════════
+   BOOT
+═══════════════════════════════════════════════ */
+loadCFG();
+initChart();
+loadCache();
+renderChart();
+updateHarvest();
+initCamera();       // start webcam (or fall back to Flask /image)
+restartPolling();
+setInterval(updateHarvest,60000);
+</script>
+</body>
+</html>
